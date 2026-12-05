@@ -8,6 +8,7 @@ highlighter, not a full parser.
 - Design mindset
 - Feature map
 - Default matcher plan
+- Structural matcher performance
 - V1 cut line
 - Final handoff checklist
 
@@ -60,6 +61,39 @@ For an embedded bundle, record three additional design facts before writing:
 - whether the child target is fixed, mapped, defaulted, or intentionally
   missing;
 - which task-local `.mtsx` files must be passed as `--syntax-dependency`.
+
+## Structural Matcher Performance
+
+- **Shared prefixes.** When alternatives repeatedly scan the same leading
+  text, consume it once at their common entry if doing so preserves line and
+  indentation checks, matcher precedence, and styling. Put cheap distinguishing
+  tokens before expensive nested matches where the syntax permits it. If the
+  prefix and token must match together, captures can apply distinct styles
+  after the token matches. Each alternative can still rescan the prefix when
+  the token fails.
+- **Long bodies.** Check the enclosing matcher chain for conditions that can
+  still reject a construct after scanning its body. An enclosing `linkAll` can
+  delay window output until a later required matcher succeeds. If the required
+  checks can run before the body, keep the body as the final child of `linkAll`.
+  Use `link` if the first child identifies the construct and each accepted
+  partial chain is valid for highlighting. For a `start`/`end` region, check
+  whether it searches for or requires the closer before it can return window
+  results.
+
+Choose probes for the risk being changed. For repeated scans, use long shared
+prefixes and near-miss tokens. For a long body, open it within the first window,
+close it well beyond that window, and include an unfinished case. Use
+[highlight diff](highlight-diff.md) when existing styles should be preserved.
+When investigating full-file cost, use [benchmark comparison](benchmark.md)
+with the same input and engine. Collect [rule attempts](rule-coverage.md)
+separately if needed to locate repeated work.
+
+To investigate delayed window output, use MT windowed execution when available.
+Compare how far the parser reads for the same requested window before and after
+the change. Check initial and resumed window styles against each version's
+full-file results. The bundled CLI runs the whole file, including for range
+inspection. Measure first-screen painting in the editor when the task calls
+for a latency measurement.
 
 ## V1 Cut Line
 

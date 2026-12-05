@@ -21,6 +21,9 @@ MTSX syntax from model memory.
 - For new syntax or redesign, read `references/design-workflow.md` and
   `references/flat-patterns.md`. Consult `references/color-guidance.md` when
   selecting or changing styles, colors or line backgrounds.
+- Review [structural matcher performance](references/design-workflow.md#structural-matcher-performance)
+  when adding or changing recursive matchers, alternatives that rescan leading
+  text, or groups that can scan a long body before succeeding.
 - Before writing or changing regex fragments, read the relevant parts of
   `references/escape-cheatsheet.md` and `references/regex-performance.md`.
 - For embedded languages, dependencies, selector mappings or missing-language
